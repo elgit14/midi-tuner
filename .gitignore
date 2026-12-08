@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+plugin/bin/
+plugin/build/
+plugin/bin-*/
+plugin/build-*/
+app/build/
+app/dist/
+*.spec
+release/

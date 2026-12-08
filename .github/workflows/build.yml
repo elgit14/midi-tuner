@@ -1,0 +1,69 @@
+name: Compilar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  plugin:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Compilador para Windows
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - name: Compilar plugin (Windows x64)
+        working-directory: plugin
+        run: make -j4 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++
+      - name: Empaquetar
+        run: |
+          mkdir -p out/MIDI-Tuner-Plugin
+          cp -r plugin/bin/MIDI-Tuner.vst3 out/MIDI-Tuner-Plugin/
+          cp plugin/bin/MIDI-Tuner-vst.dll out/MIDI-Tuner-Plugin/MIDI-Tuner-VST2.dll
+          cp plugin/bin/MIDI-Tuner.clap out/MIDI-Tuner-Plugin/
+          cp plugin/LEEME_FL_STUDIO.txt LICENSE out/MIDI-Tuner-Plugin/
+          cd out && zip -r ../MIDI-Tuner-Plugin-Windows.zip MIDI-Tuner-Plugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: MIDI-Tuner-Plugin-Windows.zip
+
+  app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        run: pip install -r app/requirements.txt pyinstaller
+      - name: Crear .exe
+        working-directory: app
+        run: pyinstaller --noconsole --name "MIDI Tuner" --hidden-import numpy --collect-all parselmouth midi_tuner.py
+      - name: Empaquetar
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse app/ejemplo "app/dist/MIDI Tuner/ejemplo"
+          Copy-Item LICENSE "app/dist/MIDI Tuner/"
+          Compress-Archive -Path "app/dist/MIDI Tuner" -DestinationPath MIDI-Tuner-App-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: MIDI-Tuner-App-Windows.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [plugin, app]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            plugin/MIDI-Tuner-Plugin-Windows.zip
+            app/MIDI-Tuner-App-Windows.zip

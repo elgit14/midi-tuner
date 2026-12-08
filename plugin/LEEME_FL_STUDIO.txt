@@ -1,0 +1,79 @@
+MIDI Tuner - plugin para FL Studio
+==================================
+Afina tu voz en tiempo real a las notas que le mandas desde un canal "MIDI Out".
+Usa PSOLA (granos sincronizados con cada pulso de la voz): conserva el timbre y
+suena natural, igual que el programa MIDI Tuner.
+
+ARCHIVOS
+- MIDI-Tuner.vst3        -> VST3 (recomendado). Es una CARPETA, copiala entera.
+- MIDI-Tuner-VST2.dll    -> VST2 (por si tu FL no le pasa MIDI al VST3).
+- MIDI-Tuner.clap        -> CLAP (opcional).
+
+1) INSTALAR
+   Opcion A: copia la carpeta "MIDI-Tuner.vst3" a
+             C:\Program Files\Common Files\VST3\
+   Opcion B: deja esta carpeta "plugin" donde esta y en FL:
+             Options > Manage plugins > Plugin search paths > agrega esta carpeta.
+   Luego en Manage plugins pulsa "Find installed plugins" (Buscar).
+
+2) PONERLO EN LA VOZ
+   Mixer > pista de tu voz > un slot vacio > MIDI Tuner.
+
+3) CONECTAR EL MIDI
+   a) En la ventana del plugin, pulsa el engranaje (configuracion del wrapper,
+      arriba a la izquierda) > seccion MIDI > "Input port" = 1 (por ejemplo).
+   b) Channel Rack > Add > "MIDI Out". En el MIDI Out pon "Port" = 1 (el MISMO
+      numero).
+   c) Escribe o pega la melodia en el piano roll de ese MIDI Out (por ejemplo
+      tu archivo .mid). Al reproducir, la voz se afina a esas notas.
+   La latencia (61 ms) la compensa FL solo, todo queda alineado.
+
+4) CONTROLES
+   Fuerza ............... 100% = nota exacta. 50-80% = correccion mas suave.
+   Suavidad (ms) ........ cuanto tarda en llegar a la nota.
+                          0-10 = efecto robotico, 30-60 = natural, 80+ = muy suave.
+   Conservar vibrato .... 0% = recto; 20-40% = deja el vibrato natural de tu voz.
+   Sostener nota ........ en los huecos sin nota mantiene la anterior hasta la
+                          siguiente (no vuelve de golpe a tu tono).
+   Octava de la voz ..... pone todo el MIDI en la octava de tu voz. Compara el
+     (auto)               REGISTRO general de tu voz con el del MIDI durante los
+                          primeros ~3 s y luego la deja FIJA: las notas agudas de
+                          la melodia se cantan agudas (no bajan una octava).
+                          Mira "Octava aplicada" para saber cual eligio. Si
+                          quieres otra, apaga el auto y usa "Octava".
+   Octava / Transponer .. mover el MIDI a mano.
+   Tipo de voz .......... Grave / Normal / Aguda / Instrumento (rango de deteccion).
+   Umbral de silencio ... por debajo de este volumen no toca nada (respiraciones,
+                          ruido). Si corta partes suaves, bajalo (-65 dB).
+   Mezcla ............... 100% = solo voz afinada.
+   Nota detectada / objetivo: solo para ver lo que esta haciendo.
+
+   --- SLIDES Y VIBRATO DE FL STUDIO (version 1.1) ---
+   Las "slide notes" de FL solo funcionan con instrumentos de FL; por MIDI Out
+   llegan como NOTAS ENCIMADAS, PITCH BEND o RUEDA DE MODULACION. El plugin
+   entiende las tres:
+   Slide en notas encimadas . si una nota empieza antes de que acabe la anterior,
+                              la voz DESLIZA de una a otra (en vez de saltar).
+                              Para hacer un slide: alarga la nota hasta encimarla
+                              con la siguiente.
+   Tiempo de slide .......... cuanto dura ese deslizamiento (120 ms por defecto).
+                              Tambien respeta el portamento (CC65 + CC5).
+   Rango pitch bend ......... semitonos del pitch bend. Debe coincidir con el
+                              rango que usas en FL (por defecto 2). Si dibujas
+                              curvas de tono o vibrato con pitch bend en el MIDI
+                              Out, activa en el MIDI Out "Send MIDI pan/vol/pitch".
+   Vibrato mod wheel ........ cuanto vibrato pone la rueda de modulacion (CC1) al
+                              maximo (50 cents = medio semitono).
+   Velocidad vibrato ........ rapidez de ese vibrato (5.5 Hz es natural).
+   El pitch bend y el vibrato se aplican tal cual (sin suavizar), asi suenan
+   exactamente como los dibujas.
+
+   Natural recomendado: Fuerza 100, Suavidad 40, Vibrato 25.
+
+SI NO HACE NADA
+- Revisa que el "Port" del MIDI Out y el "Input port" del plugin sean iguales.
+- Prueba la version VST2 (MIDI-Tuner-VST2.dll).
+- La voz debe ser una sola nota a la vez (voz solista, sin coros ni reverb).
+
+Codigo fuente en el repositorio (carpeta plugin/src, motor: TunerEngine.hpp). Hecho con DPF.
+Licencia GPL-3.0.

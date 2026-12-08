@@ -1,0 +1,6 @@
+praat-parselmouth
+wxPython
+matplotlib
+numpy
+mido
+sounddevice
