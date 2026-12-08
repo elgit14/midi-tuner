@@ -69,7 +69,7 @@ make CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++   # Windows (desde Lin
 El motor está en [`plugin/src/TunerEngine.hpp`](plugin/src/TunerEngine.hpp): detección de tono YIN + PSOLA en tiempo real.
 `plugin/src/test_cli.cpp` prueba el motor con un audio y eventos MIDI sin DAW.
 
-Al crear una etiqueta `v*`, GitHub Actions compila el plugin y la app y los sube a Releases.
+Al cambiar el archivo `VERSION` (o el código) en `main`, GitHub Actions compila el plugin y la app y los publica en Releases como `v<VERSION>`.
 
 ## Créditos y licencia
 
