@@ -77,3 +77,12 @@ SI NO HACE NADA
 
 Codigo fuente en el repositorio (carpeta plugin/src, motor: TunerEngine.hpp). Hecho con DPF.
 Licencia GPL-3.0.
+
+SI LA VOZ SUENA CON RETRASO
+---------------------------
+El plugin necesita unos 61 ms para analizar la voz y le avisa a FL Studio de
+ese retraso para que lo compense solo. Desde la version 1.2.1 ese valor es
+siempre el mismo (a 44.1 kHz y a 48 kHz), asi FL no se queda con un dato viejo.
+Si aun asi alguna vez lo escuchas atrasado:
+  1. Deten la reproduccion y vuelve a darle Play (FL recalcula la compensacion).
+  2. Si sigue igual, quita el plugin del mixer y vuelve a ponerlo.

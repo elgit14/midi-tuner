@@ -61,7 +61,11 @@ public:
         tauMaxDec = (int)std::ceil(sr / D / FMIN_ABS) + 2;
         wDec = tauMaxDec;                                   // ventana de integracion YIN
         spanHalf = ((wDec + tauMaxDec) * D) / 2 + D;
-        L = (int)std::ceil(std::max(2.5 * Tmax, (double)(Tmax + spanHalf))) + 2 * H;
+        L = requiredLatency(sr);
+        // Latencia fija en muestras para 44.1 kHz y 48 kHz: el host recibe siempre el
+        // mismo valor (al crear el plugin y al activarlo), asi la compensacion de
+        // retraso (PDC) del DAW nunca queda desfasada.
+        if (sr <= 48000.5) L = std::max(L, requiredLatency(48000.0));
         dec.assign(wDec + tauMaxDec + 4, 0.f);
         diff.assign(tauMaxDec + 2, 0.f);
         // ventana de Hann tabulada (se re-muestrea para cada tamano de grano)
@@ -72,6 +76,16 @@ public:
     }
 
     int latency() const { return L; }
+
+    static int requiredLatency(double rate)
+    {
+        const int d = std::max(1, (int)std::lround(rate / 22050.0));
+        const int h = (int)std::lround(rate * 0.0055);
+        const int tmax = (int)std::ceil(rate / FMIN_ABS);
+        const int tau = (int)std::ceil(rate / d / FMIN_ABS) + 2;
+        const int span = ((tau + tau) * d) / 2 + d;
+        return (int)std::ceil(std::max(2.5 * tmax, (double)(tmax + span))) + 2 * h;
+    }
 
     void reset()
     {
@@ -130,7 +144,7 @@ public:
             while ((int64_t)nextHop * H + spanHalf <= iAbs)
                 computeHop(nextHop++);
             placeMarks();
-            const int64_t outPos = iAbs - L;
+            const int64_t outPos = iAbs - 1 - L;   // retraso exacto = L muestras
             while (nextS <= outPos + Tmax + 1)
                 placeGrain(nch);
 
